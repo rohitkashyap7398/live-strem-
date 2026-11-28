@@ -3,7 +3,7 @@ import { Youtube, Instagram, Heart, MessageSquare, MapPin, Phone, Mail } from 'l
 import brandLogo from '../assets/logo.png';
 
 interface FooterProps {
-  onNavigate: (page: 'home' | 'projects' | 'career' | 'course-detail') => void;
+  onNavigate: (page: 'home' | 'projects' | 'career' | 'blog' | 'course-detail') => void;
   onRequestCall: () => void;
 }
 
@@ -12,21 +12,51 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onRequestCall }) => 
   const fillGradientId = `footer-spotlight-fill-${uid}`;
   const strokeGradientId = `footer-spotlight-stroke-${uid}`;
 
+  const footerRef = useRef<HTMLElement | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const fillGradRef = useRef<SVGRadialGradientElement | null>(null);
+  const strokeGradRef = useRef<SVGRadialGradientElement | null>(null);
+  const stop0Ref = useRef<SVGStopElement | null>(null);
+  const stop1Ref = useRef<SVGStopElement | null>(null);
+  const stop2Ref = useRef<SVGStopElement | null>(null);
+
   const hoveredRef = useRef(false);
   const targetRef = useRef({ x: 700, y: 120 });
   const currentRef = useRef({ x: 700, y: 120, radius: 225 });
-  const [spotlight, setSpotlight] = useState({ x: 700, y: 120, radius: 225, hovered: false });
 
   useEffect(() => {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let rafId = 0;
+    let rafId: number | null = null;
+    let isVisible = false;
     const start = performance.now();
 
+    const applySvgSpotlight = (x: number, y: number, r: number, hovered: boolean) => {
+      const fg = fillGradRef.current;
+      const sg = strokeGradRef.current;
+      if (fg) {
+        fg.setAttribute('cx', x.toFixed(1));
+        fg.setAttribute('cy', y.toFixed(1));
+        fg.setAttribute('r', r.toFixed(1));
+      }
+      if (sg) {
+        sg.setAttribute('cx', x.toFixed(1));
+        sg.setAttribute('cy', y.toFixed(1));
+        sg.setAttribute('r', (r * 1.18).toFixed(1));
+      }
+      if (stop0Ref.current) stop0Ref.current.setAttribute('stop-opacity', hovered ? '0.96' : '0.88');
+      if (stop1Ref.current) stop1Ref.current.setAttribute('stop-opacity', hovered ? '0.82' : '0.72');
+      if (stop2Ref.current) stop2Ref.current.setAttribute('stop-opacity', hovered ? '0.36' : '0.28');
+    };
+
     const tick = (now: number) => {
+      if (!isVisible || document.hidden) {
+        rafId = null;
+        return;
+      }
+
       const elapsed = (now - start) / 1000;
 
       if (!hoveredRef.current) {
@@ -47,18 +77,55 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onRequestCall }) => 
       currentRef.current.y += (targetRef.current.y - currentRef.current.y) * ease;
       currentRef.current.radius += (targetRadius - currentRef.current.radius) * 0.12;
 
-      setSpotlight({
-        x: currentRef.current.x,
-        y: currentRef.current.y,
-        radius: currentRef.current.radius,
-        hovered: hoveredRef.current,
-      });
+      applySvgSpotlight(
+        currentRef.current.x,
+        currentRef.current.y,
+        currentRef.current.radius,
+        hoveredRef.current
+      );
 
       rafId = requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    const startLoop = () => {
+      if (rafId === null && isVisible && !document.hidden) {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const el = footerRef.current;
+    const observer =
+      el && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+              if (isVisible) startLoop();
+              else stopLoop();
+            },
+            { threshold: 0.01 }
+          )
+        : null;
+
+    if (el) observer?.observe(el);
+
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    return () => {
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   const updatePointerTarget = (clientX: number, clientY: number) => {
@@ -76,7 +143,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onRequestCall }) => 
   };
 
   return (
-    <footer className="relative bg-slate-100 dark:bg-[#08080a] border-t border-slate-200 dark:border-white/[0.08] pt-16 pb-6 overflow-hidden transition-colors">
+    <footer ref={footerRef} className="relative bg-slate-100 dark:bg-[#08080a] border-t border-slate-200 dark:border-white/[0.08] pt-16 pb-6 overflow-hidden transition-colors">
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-200 dark:border-white/5">
@@ -216,6 +283,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onRequestCall }) => 
                 </button>
               </li>
               <li>
+                <button onClick={() => onNavigate('blog')} className="hover:text-[#ff5722] cursor-pointer transition-colors">
+                  Blog &amp; Field Notes
+                </button>
+              </li>
+              <li>
                 <span className="hover:text-slate-950 dark:hover:text-white cursor-pointer transition-colors">Student Feedback</span>
               </li>
             </ul>
@@ -312,36 +384,41 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onRequestCall }) => 
           >
             <defs>
               <radialGradient
+                ref={fillGradRef}
                 id={fillGradientId}
                 gradientUnits="userSpaceOnUse"
-                cx={spotlight.x}
-                cy={spotlight.y}
-                r={spotlight.radius}
+                cx={700}
+                cy={120}
+                r={225}
               >
                 <stop
+                  ref={stop0Ref}
                   offset="0%"
                   stopColor="#ea5828"
-                  stopOpacity={spotlight.hovered ? 0.96 : 0.88}
+                  stopOpacity={0.88}
                 />
                 <stop
+                  ref={stop1Ref}
                   offset="38%"
                   stopColor="#b93a17"
-                  stopOpacity={spotlight.hovered ? 0.82 : 0.72}
+                  stopOpacity={0.72}
                 />
                 <stop
+                  ref={stop2Ref}
                   offset="72%"
                   stopColor="#4a1508"
-                  stopOpacity={spotlight.hovered ? 0.36 : 0.28}
+                  stopOpacity={0.28}
                 />
                 <stop offset="100%" stopColor="#1a0603" stopOpacity={0} />
               </radialGradient>
 
               <radialGradient
+                ref={strokeGradRef}
                 id={strokeGradientId}
                 gradientUnits="userSpaceOnUse"
-                cx={spotlight.x}
-                cy={spotlight.y}
-                r={spotlight.radius * 1.18}
+                cx={700}
+                cy={120}
+                r={265}
               >
                 <stop offset="0%" stopColor="#ff6d3b" stopOpacity={0.95} />
                 <stop offset="55%" stopColor="#d9481c" stopOpacity={0.45} />

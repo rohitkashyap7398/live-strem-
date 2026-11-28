@@ -141,12 +141,18 @@ export const ImpactGallery: React.FC = () => {
     };
   }, []);
 
-  // Continuous smooth horizontal auto-scroll across cards when visible
+  // Continuous smooth horizontal auto-scroll across cards ONLY when visible
   useEffect(() => {
-    let rafId = 0;
+    if (!isInView || isPaused || isVideoModalOpen) return;
+
+    let rafId: number | null = null;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
+      if (!isInView || isPaused || isVideoModalOpen) {
+        rafId = null;
+        return;
+      }
       const dt = Math.min(now - lastTime, 64);
       lastTime = now;
 
@@ -154,35 +160,26 @@ export const ImpactGallery: React.FC = () => {
       if (container) {
         const halfWidth = container.scrollWidth / 2;
         if (halfWidth > 0) {
-          if (targetScrollRef.current !== null) {
-            const diff = targetScrollRef.current - floatScrollRef.current;
-            if (Math.abs(diff) < 1.5) {
-              floatScrollRef.current = ((targetScrollRef.current % halfWidth) + halfWidth) % halfWidth;
-              targetScrollRef.current = null;
-            } else {
-              floatScrollRef.current += diff * Math.min(1, dt * 0.012);
-            }
-            const wrapped = ((floatScrollRef.current % halfWidth) + halfWidth) % halfWidth;
-            container.scrollLeft = wrapped;
-          } else if (!isPaused && !isVideoModalOpen && isInView) {
-            floatScrollRef.current += (dt / 1000) * 62;
-            if (floatScrollRef.current >= halfWidth) {
-              floatScrollRef.current -= halfWidth;
-            } else if (floatScrollRef.current < 0) {
-              floatScrollRef.current += halfWidth;
-            }
-            container.scrollLeft = floatScrollRef.current;
-          } else {
-            floatScrollRef.current = container.scrollLeft;
+          floatScrollRef.current += (dt / 1000) * 62;
+          if (floatScrollRef.current >= halfWidth) {
+            floatScrollRef.current -= halfWidth;
+          } else if (floatScrollRef.current < 0) {
+            floatScrollRef.current += halfWidth;
           }
+          container.scrollLeft = floatScrollRef.current;
         }
       }
 
       rafId = requestAnimationFrame(tick);
     };
 
+    if (carouselRef.current) {
+      floatScrollRef.current = carouselRef.current.scrollLeft;
+    }
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [isPaused, isVideoModalOpen, isInView]);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -190,9 +187,10 @@ export const ImpactGallery: React.FC = () => {
     if (!container) return;
     const halfWidth = container.scrollWidth / 2;
     if (halfWidth <= 0) return;
-    const base = targetScrollRef.current ?? floatScrollRef.current;
-    const step = direction === 'left' ? -340 : 340;
-    targetScrollRef.current = base + step;
+    const next = container.scrollLeft + (direction === 'left' ? -340 : 340);
+    const wrapped = ((next % halfWidth) + halfWidth) % halfWidth;
+    container.scrollTo({ left: wrapped, behavior: 'smooth' });
+    floatScrollRef.current = wrapped;
   };
 
   return (

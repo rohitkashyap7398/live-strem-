@@ -182,8 +182,11 @@ export const SyllabusModal: React.FC<SyllabusModalProps> = ({
           </div>
         </div>
 
-        {/* Ambient Top Glow */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-96 h-48 bg-[#ff5722]/15 dark:bg-[#ff5722]/20 blur-[100px] pointer-events-none" />
+        {/* Zero-cost Ambient Top Glow */}
+        <div
+          className="absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[280px] pointer-events-none"
+          style={{ background: 'radial-gradient(closest-side, rgba(255, 87, 34, 0.16), transparent)' }}
+        />
 
         {/* Header */}
         <div className="relative z-10 px-5 sm:px-7 py-4 border-b border-slate-200 dark:border-white/10 bg-slate-50/95 dark:bg-[#121218]/90 backdrop-blur-md shrink-0 flex items-center justify-between gap-4">

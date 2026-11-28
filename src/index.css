@@ -274,22 +274,23 @@ html.dark .text-stroke-subtle {
   user-select: none;
 }
 
-/* Custom cursor click ripple effect */
+/* Custom cursor click ripple effect (compositor-only GPU scale + opacity) */
 @keyframes cursor-ripple {
   0% {
-    width: 0px;
-    height: 0px;
+    transform: translate3d(-50%, -50%, 0) scale(0.08);
     opacity: 0.9;
   }
   100% {
-    width: 90px;
-    height: 90px;
+    transform: translate3d(-50%, -50%, 0) scale(1);
     opacity: 0;
   }
 }
 
 .animate-cursor-ripple {
-  animation: cursor-ripple 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  width: 90px;
+  height: 90px;
+  will-change: transform, opacity;
+  animation: cursor-ripple 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* Universal Button text roll utility */

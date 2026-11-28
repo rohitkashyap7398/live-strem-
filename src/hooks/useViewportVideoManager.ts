@@ -53,6 +53,21 @@ export function useViewportVideoManager(routeKey: string) {
     scanVideos();
     const timer = window.setTimeout(scanVideos, 400);
 
+    let mutationTimer: number | null = null;
+    const mutationObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver((mutations) => {
+            for (const m of mutations) {
+              if (m.addedNodes.length > 0) {
+                if (mutationTimer !== null) window.clearTimeout(mutationTimer);
+                mutationTimer = window.setTimeout(scanVideos, 150);
+                break;
+              }
+            }
+          })
+        : null;
+    mutationObserver?.observe(document.body, { childList: true, subtree: true });
+
     const handleVisibilityChange = () => {
       const videos = document.querySelectorAll<HTMLVideoElement>('video[autoplay]:not([data-preview-video="true"])');
       videos.forEach((video) => {
@@ -72,6 +87,8 @@ export function useViewportVideoManager(routeKey: string) {
 
     return () => {
       window.clearTimeout(timer);
+      if (mutationTimer !== null) window.clearTimeout(mutationTimer);
+      mutationObserver?.disconnect();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       observer.disconnect();
     };

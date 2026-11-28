@@ -123,9 +123,12 @@ export const YoutubeTutorials: React.FC = () => {
     };
   }, []);
 
-  // Continuous smooth horizontal auto-scroll across tutorial cards when visible
+  // Continuous smooth horizontal auto-scroll across tutorial cards ONLY when visible
   useEffect(() => {
-    let rafId = 0;
+    if (!isInView && targetScrollRef.current === null) return;
+    if (isPaused && targetScrollRef.current === null) return;
+
+    let rafId: number | null = null;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
@@ -133,20 +136,25 @@ export const YoutubeTutorials: React.FC = () => {
       lastTime = now;
 
       const container = carouselRef.current;
+      let keepRunning = false;
+
       if (container) {
         const halfWidth = container.scrollWidth / 2;
         if (halfWidth > 0) {
           if (targetScrollRef.current !== null) {
+            keepRunning = true;
             const diff = targetScrollRef.current - floatScrollRef.current;
             if (Math.abs(diff) < 1.5) {
               floatScrollRef.current = ((targetScrollRef.current % halfWidth) + halfWidth) % halfWidth;
               targetScrollRef.current = null;
+              keepRunning = isInView && !isPaused;
             } else {
               floatScrollRef.current += diff * Math.min(1, dt * 0.012);
             }
             const wrapped = ((floatScrollRef.current % halfWidth) + halfWidth) % halfWidth;
             container.scrollLeft = wrapped;
           } else if (!isPaused && isInView) {
+            keepRunning = true;
             floatScrollRef.current += (dt / 1000) * 62;
             if (floatScrollRef.current >= halfWidth) {
               floatScrollRef.current -= halfWidth;
@@ -160,11 +168,17 @@ export const YoutubeTutorials: React.FC = () => {
         }
       }
 
-      rafId = requestAnimationFrame(tick);
+      if (keepRunning) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [isPaused, isInView]);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -172,9 +186,10 @@ export const YoutubeTutorials: React.FC = () => {
     if (!container) return;
     const halfWidth = container.scrollWidth / 2;
     if (halfWidth <= 0) return;
-    const base = targetScrollRef.current ?? floatScrollRef.current;
-    const step = direction === 'left' ? -340 : 340;
-    targetScrollRef.current = base + step;
+    const base = targetScrollRef.current ?? container.scrollLeft;
+    const target = base + (direction === 'left' ? -340 : 340);
+    container.scrollTo({ left: ((target % halfWidth) + halfWidth) % halfWidth, behavior: 'smooth' });
+    floatScrollRef.current = ((target % halfWidth) + halfWidth) % halfWidth;
   };
 
   return (

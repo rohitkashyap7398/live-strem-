@@ -191,34 +191,58 @@ export const CareerSphereCanvas: React.FC<CareerSphereCanvasProps> = ({
       }
     };
 
+    let animId: number | null = null;
+
+    const tick = () => {
+      if (!isVisible || document.hidden || prefersReducedMotion) {
+        animId = null;
+        return;
+      }
+      rotY += 0.0045 + pointerOffsetRef.current.vx * 0.025;
+      rotX += pointerOffsetRef.current.vy * 0.015;
+      rotX = Math.max(-0.55, Math.min(0.65, rotX));
+      pointerOffsetRef.current.vx *= 0.92;
+      pointerOffsetRef.current.vy *= 0.92;
+      drawFrame();
+      animId = window.requestAnimationFrame(tick);
+    };
+
+    const startLoop = () => {
+      if (!prefersReducedMotion && isVisible && !document.hidden && animId === null) {
+        animId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    const stopLoop = () => {
+      if (animId !== null) {
+        window.cancelAnimationFrame(animId);
+        animId = null;
+      }
+    };
+
     const observer = new IntersectionObserver(
       (entries) => {
         isVisible = entries[0]?.isIntersecting ?? true;
+        if (isVisible) startLoop();
+        else stopLoop();
       },
       { threshold: 0.05 }
     );
     observer.observe(canvas);
 
-    const tick = () => {
-      if (isVisible && !prefersReducedMotion) {
-        rotY += 0.0045 + pointerOffsetRef.current.vx * 0.025;
-        rotX += pointerOffsetRef.current.vy * 0.015;
-        rotX = Math.max(-0.55, Math.min(0.65, rotX));
-        pointerOffsetRef.current.vx *= 0.92;
-        pointerOffsetRef.current.vy *= 0.92;
-        drawFrame();
-      }
-      rafId = window.requestAnimationFrame(tick);
+    const onVisibility = () => {
+      if (document.hidden) stopLoop();
+      else startLoop();
     };
+    document.addEventListener('visibilitychange', onVisibility);
 
     drawFrame();
-    if (!prefersReducedMotion) {
-      rafId = window.requestAnimationFrame(tick);
-    }
+    startLoop();
 
     return () => {
+      stopLoop();
       observer.disconnect();
-      if (rafId) window.cancelAnimationFrame(rafId);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [variant, size]);
 

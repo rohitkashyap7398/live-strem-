@@ -162,24 +162,27 @@ export const CustomCursor: React.FC = () => {
         }}
       />
 
-      {/* Trailing Fluid Magnetic Ring */}
+      {/* Trailing Fluid Magnetic Ring (fixed geometry + GPU scale for zero layout thrashing) */}
       <div
         ref={ringRef}
-        className={`fixed top-0 left-0 rounded-full pointer-events-none will-change-transform transition-[width,height,border-color,background-color,box-shadow,opacity] duration-300 ease-out flex items-center justify-center ${
-          isHovered
-            ? 'w-14 h-14 border-[1.5px] border-[#E10600] bg-[#E10600]/10 shadow-[0_0_24px_rgba(225,6,0,0.35)]'
-            : isClicked
-            ? 'w-7 h-7 border-[1.5px] border-white/70 bg-white/10 shadow-[0_0_12px_rgba(255,255,255,0.4)]'
-            : 'w-9 h-9 border-[1.5px] border-white/40 bg-white/[0.02] shadow-[0_0_10px_rgba(255,255,255,0.15)]'
-        }`}
+        className="fixed top-0 left-0 pointer-events-none will-change-transform"
         style={{
           transform: 'translate3d(-100px, -100px, 0) translate(-50%, -50%)',
         }}
       >
-        {/* Subtle inner pulse spark on hover */}
-        {isHovered && (
-          <div className="w-2.5 h-2.5 rounded-full bg-[#E10600]/30 animate-ping" />
-        )}
+        <div
+          className={`w-9 h-9 rounded-full transition-[transform,border-color,background-color,box-shadow,opacity] duration-200 ease-out flex items-center justify-center ${
+            isHovered
+              ? 'scale-150 border-[1.5px] border-[#E10600] bg-[#E10600]/10 shadow-[0_0_24px_rgba(225,6,0,0.35)]'
+              : isClicked
+              ? 'scale-75 border-[1.5px] border-white/70 bg-white/10 shadow-[0_0_12px_rgba(255,255,255,0.4)]'
+              : 'scale-100 border-[1.5px] border-white/40 bg-white/[0.02] shadow-[0_0_10px_rgba(255,255,255,0.15)]'
+          }`}
+        >
+          {isHovered && (
+            <div className="w-2.5 h-2.5 rounded-full bg-[#E10600]/30 animate-ping" />
+          )}
+        </div>
       </div>
 
       {/* Click Expanding Pulse Ripples */}
@@ -190,7 +193,6 @@ export const CustomCursor: React.FC = () => {
           style={{
             left: `${ripple.x}px`,
             top: `${ripple.y}px`,
-            transform: 'translate(-50%, -50%)',
           }}
         />
       ))}

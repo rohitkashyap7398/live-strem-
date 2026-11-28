@@ -292,12 +292,18 @@ export const FounderMentorship: React.FC<FounderMentorshipProps> = ({
 
   const currentTab = TABS_DATA.find((t) => t.id === activeTabId) || TABS_DATA[0];
 
-  // Continuous smooth vertical auto-scroll for the employee/faculty cards when in view
+  // Continuous smooth vertical auto-scroll for the employee/faculty cards ONLY when visible
   useEffect(() => {
-    let rafId = 0;
+    if (!isInView || isFacultyPaused) return;
+
+    let rafId: number | null = null;
     let lastTime = performance.now();
 
     const tick = (now: number) => {
+      if (!isInView || isFacultyPaused) {
+        rafId = null;
+        return;
+      }
       const dt = Math.min(now - lastTime, 64);
       lastTime = now;
 
@@ -313,7 +319,7 @@ export const FounderMentorship: React.FC<FounderMentorshipProps> = ({
             } else {
               facultyYRef.current += diff * Math.min(1, dt * 0.012);
             }
-          } else if (!isFacultyPaused && isInView) {
+          } else {
             facultyYRef.current += (dt / 1000) * 44;
           }
 
@@ -338,7 +344,9 @@ export const FounderMentorship: React.FC<FounderMentorshipProps> = ({
     };
 
     rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
   }, [isFacultyPaused, isInView]);
 
   const scrollToFacultyIndex = (targetIdx: number) => {

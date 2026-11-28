@@ -45,10 +45,15 @@ export function useGlobalButtonEffects() {
           cachedRect = button.getBoundingClientRect();
         }
 
+        // Skip large card/accordion/list-item buttons so full cards never wobble or force big repaints
+        if (cachedRect.width > 280 || cachedRect.height > 90) {
+          return;
+        }
+
         const centerX = cachedRect.left + cachedRect.width / 2;
         const centerY = cachedRect.top + cachedRect.height / 2;
-        const deltaX = (clientX - centerX) * 0.2;
-        const deltaY = (clientY - centerY) * 0.2;
+        const deltaX = (clientX - centerX) * 0.18;
+        const deltaY = (clientY - centerY) * 0.18;
 
         button.style.transform = `translate3d(${deltaX.toFixed(1)}px, ${deltaY.toFixed(1)}px, 0)`;
         button.style.transition = 'transform 0.1s ease-out';

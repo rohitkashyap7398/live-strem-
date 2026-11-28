@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar, NavPageId } from './components/Navbar';
 import { HeroBento } from './components/HeroBento';
@@ -7,12 +7,6 @@ import { ImpactGallery } from './components/ImpactGallery';
 import { FounderMentorship } from './components/FounderMentorship';
 import { CourseCardsSection } from './components/CourseCardsSection';
 import { TechnologiesMarquee } from './components/TechnologiesMarquee';
-import { CoursesCatalogView } from './components/CoursesCatalogView';
-import { BootcampView } from './components/BootcampView';
-import { ClassroomView } from './components/ClassroomView';
-import { OfflineProgramsView } from './components/OfflineProgramsView';
-import { FeaturedProjectsView } from './components/FeaturedProjectsView';
-import { CareerView, CareerSectionCategory } from './components/CareerView';
 import { StudentReviews } from './components/StudentReviews';
 import { YoutubeTutorials } from './components/YoutubeTutorials';
 import { CommunityPlacement } from './components/CommunityPlacement';
@@ -20,17 +14,55 @@ import { ComparisonSection } from './components/ComparisonSection';
 import { FaqSection } from './components/FaqSection';
 import { CtaBanner } from './components/CtaBanner';
 import { Footer } from './components/Footer';
-import { CourseDetailPage } from './components/CourseDetailPage';
-import { RequestCallbackModal } from './components/RequestCallbackModal';
-import { EnrollModal } from './components/EnrollModal';
-import { SyllabusModal } from './components/SyllabusModal';
 import { CustomCursor } from './components/CustomCursor';
 import { StartupLoader } from './components/StartupLoader';
 import { useGlobalButtonEffects } from './hooks/useGlobalButtonEffects';
 import { useViewportVideoManager } from './hooks/useViewportVideoManager';
 import { useInspectLock } from './hooks/useInspectLock';
 import { COURSES, Course } from './data/coursesData';
-import { ProjectCategory } from './data/featuredProjectsData';
+import type { ProjectCategory } from './data/featuredProjectsData';
+import type { BlogCategory } from './data/blogData';
+import type { CareerSectionCategory } from './components/CareerView';
+
+const CoursesCatalogView = lazy(() =>
+  import('./components/CoursesCatalogView').then((m) => ({ default: m.CoursesCatalogView }))
+);
+const BootcampView = lazy(() =>
+  import('./components/BootcampView').then((m) => ({ default: m.BootcampView }))
+);
+const ClassroomView = lazy(() =>
+  import('./components/ClassroomView').then((m) => ({ default: m.ClassroomView }))
+);
+const OfflineProgramsView = lazy(() =>
+  import('./components/OfflineProgramsView').then((m) => ({ default: m.OfflineProgramsView }))
+);
+const FeaturedProjectsView = lazy(() =>
+  import('./components/FeaturedProjectsView').then((m) => ({ default: m.FeaturedProjectsView }))
+);
+const CareerView = lazy(() =>
+  import('./components/CareerView').then((m) => ({ default: m.CareerView }))
+);
+const BlogView = lazy(() =>
+  import('./components/BlogView').then((m) => ({ default: m.BlogView }))
+);
+const CourseDetailPage = lazy(() =>
+  import('./components/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage }))
+);
+const RequestCallbackModal = lazy(() =>
+  import('./components/RequestCallbackModal').then((m) => ({ default: m.RequestCallbackModal }))
+);
+const EnrollModal = lazy(() =>
+  import('./components/EnrollModal').then((m) => ({ default: m.EnrollModal }))
+);
+const SyllabusModal = lazy(() =>
+  import('./components/SyllabusModal').then((m) => ({ default: m.SyllabusModal }))
+);
+
+const RouteLoaderFallback: React.FC = () => (
+  <div className="min-h-[70vh] flex items-center justify-center">
+    <div className="w-7 h-7 rounded-full border-2 border-[#147D53]/30 border-t-[#147D53] animate-spin" />
+  </div>
+);
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<NavPageId>('home');
@@ -45,6 +77,10 @@ export default function App() {
     scrollTarget: 'top' | 'roles' | 'placement' | 'apply';
     nonce: number;
   }>({ section: 'all', scrollTarget: 'top', nonce: 0 });
+  const [blogNavIntent, setBlogNavIntent] = useState<{
+    category: BlogCategory;
+    nonce: number;
+  }>({ category: 'All', nonce: 0 });
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem('thecodespark-theme');
@@ -129,6 +165,14 @@ export default function App() {
     setCurrentPage('career');
   };
 
+  const handleNavigateBlog = (category: BlogCategory = 'All') => {
+    setBlogNavIntent((prev) => ({
+      category,
+      nonce: prev.nonce + 1
+    }));
+    setCurrentPage('blog');
+  };
+
   const handleSelectCourse = (course: Course) => {
     setSelectedCourse(course);
     setCurrentPage('course-detail');
@@ -154,6 +198,7 @@ export default function App() {
         onNavigate={handleNavigate}
         onNavigateProjects={handleNavigateProjects}
         onNavigateCareer={handleNavigateCareer}
+        onNavigateBlog={handleNavigateBlog}
         onRequestCall={() => setIsCallbackOpen(true)}
         isDarkMode={isDarkMode}
         onToggleTheme={() => setIsDarkMode((prev) => !prev)}
@@ -215,107 +260,127 @@ export default function App() {
         </main>
       )}
 
-      {currentPage === 'courses' && (
-        <main>
-          <CoursesCatalogView
-            onSelectCourse={handleSelectCourse}
-            onPreBook={handleOpenEnroll}
+      <Suspense fallback={<RouteLoaderFallback />}>
+        {currentPage === 'courses' && (
+          <main>
+            <CoursesCatalogView
+              onSelectCourse={handleSelectCourse}
+              onPreBook={handleOpenEnroll}
+              onViewSyllabus={handleOpenSyllabus}
+              onRequestCallback={() => setIsCallbackOpen(true)}
+            />
+          </main>
+        )}
+
+        {currentPage === 'bootcamp' && (
+          <main>
+            <BootcampView
+              onApplyNow={() => handleOpenEnroll(COURSES[0])}
+              onRequestCallback={() => setIsCallbackOpen(true)}
+              onViewSyllabus={() => handleOpenSyllabus(COURSES[0])}
+            />
+          </main>
+        )}
+
+        {currentPage === 'classroom' && (
+          <main>
+            <ClassroomView
+              onNavigateHome={() => setCurrentPage('home')}
+              onRequestSupport={() => setIsCallbackOpen(true)}
+            />
+          </main>
+        )}
+
+        {currentPage === 'offline' && (
+          <main>
+            <OfflineProgramsView
+              onApplyOffline={() => handleOpenEnroll(COURSES[0])}
+              onRequestCallback={() => setIsCallbackOpen(true)}
+            />
+          </main>
+        )}
+
+        {currentPage === 'projects' && (
+          <main>
+            <FeaturedProjectsView
+              initialCategory={projectNavIntent.category}
+              scrollTarget={projectNavIntent.scrollTarget}
+              navNonce={projectNavIntent.nonce}
+              onRequestCallback={() => setIsCallbackOpen(true)}
+              onExploreCourses={() => setCurrentPage('courses')}
+            />
+          </main>
+        )}
+
+        {currentPage === 'career' && (
+          <main>
+            <CareerView
+              initialSection={careerNavIntent.section}
+              scrollTarget={careerNavIntent.scrollTarget}
+              navNonce={careerNavIntent.nonce}
+              onRequestCallback={() => setIsCallbackOpen(true)}
+              onExploreCourses={() => setCurrentPage('courses')}
+            />
+          </main>
+        )}
+
+        {currentPage === 'blog' && (
+          <main>
+            <BlogView
+              initialCategory={blogNavIntent.category}
+              navNonce={blogNavIntent.nonce}
+              onRequestCallback={() => setIsCallbackOpen(true)}
+              onExploreCourses={() => setCurrentPage('courses')}
+              onNavigatePage={handleNavigate}
+            />
+          </main>
+        )}
+
+        {currentPage === 'course-detail' && (
+          <CourseDetailPage
+            course={selectedCourse}
+            onSelectAnotherCourse={(c) => setSelectedCourse(c)}
+            onRequestCallback={() => setIsCallbackOpen(true)}
+            onBuyNow={handleOpenEnroll}
             onViewSyllabus={handleOpenSyllabus}
-            onRequestCallback={() => setIsCallbackOpen(true)}
-          />
-        </main>
-      )}
-
-      {currentPage === 'bootcamp' && (
-        <main>
-          <BootcampView
-            onApplyNow={() => handleOpenEnroll(COURSES[0])}
-            onRequestCallback={() => setIsCallbackOpen(true)}
-            onViewSyllabus={() => handleOpenSyllabus(COURSES[0])}
-          />
-        </main>
-      )}
-
-      {currentPage === 'classroom' && (
-        <main>
-          <ClassroomView
+            onNavigateCourses={() => setCurrentPage('courses')}
             onNavigateHome={() => setCurrentPage('home')}
-            onRequestSupport={() => setIsCallbackOpen(true)}
           />
-        </main>
-      )}
+        )}
+      </Suspense>
 
-      {currentPage === 'offline' && (
-        <main>
-          <OfflineProgramsView
-            onApplyOffline={() => handleOpenEnroll(COURSES[0])}
-            onRequestCallback={() => setIsCallbackOpen(true)}
-          />
-        </main>
-      )}
-
-      {currentPage === 'projects' && (
-        <main>
-          <FeaturedProjectsView
-            initialCategory={projectNavIntent.category}
-            scrollTarget={projectNavIntent.scrollTarget}
-            navNonce={projectNavIntent.nonce}
-            onRequestCallback={() => setIsCallbackOpen(true)}
-            onExploreCourses={() => setCurrentPage('courses')}
-          />
-        </main>
-      )}
-
-      {currentPage === 'career' && (
-        <main>
-          <CareerView
-            initialSection={careerNavIntent.section}
-            scrollTarget={careerNavIntent.scrollTarget}
-            navNonce={careerNavIntent.nonce}
-            onRequestCallback={() => setIsCallbackOpen(true)}
-            onExploreCourses={() => setCurrentPage('courses')}
-          />
-        </main>
-      )}
-
-      {currentPage === 'course-detail' && (
-        <CourseDetailPage
-          course={selectedCourse}
-          onSelectAnotherCourse={(c) => setSelectedCourse(c)}
-          onRequestCallback={() => setIsCallbackOpen(true)}
-          onBuyNow={handleOpenEnroll}
-          onViewSyllabus={handleOpenSyllabus}
-          onNavigateCourses={() => setCurrentPage('courses')}
-          onNavigateHome={() => setCurrentPage('home')}
-        />
-      )}
-
-      {/* Universal Footer (hidden on course-detail pages which use custom dark-green/light footers) */}
-      {currentPage !== 'course-detail' && (
+      {/* Universal Footer (hidden on course-detail and blog pages which use custom footers) */}
+      {currentPage !== 'course-detail' && currentPage !== 'blog' && (
         <Footer
           onNavigate={(p) => setCurrentPage(p as any)}
           onRequestCall={() => setIsCallbackOpen(true)}
         />
       )}
 
-      {/* Interactive Modals */}
-      <RequestCallbackModal
-        isOpen={isCallbackOpen}
-        onClose={() => setIsCallbackOpen(false)}
-        defaultCourseId={selectedCourse.id}
-      />
-
-      <EnrollModal
-        isOpen={isEnrollOpen}
-        onClose={() => setIsEnrollOpen(false)}
-        course={activeCourseForModal}
-      />
-
-      <SyllabusModal
-        isOpen={isSyllabusOpen}
-        onClose={() => setIsSyllabusOpen(false)}
-        course={activeCourseForModal}
-      />
+      {/* Interactive Modals (only mounted when open) */}
+      <Suspense fallback={null}>
+        {isCallbackOpen && (
+          <RequestCallbackModal
+            isOpen={isCallbackOpen}
+            onClose={() => setIsCallbackOpen(false)}
+            defaultCourseId={selectedCourse.id}
+          />
+        )}
+        {isEnrollOpen && (
+          <EnrollModal
+            isOpen={isEnrollOpen}
+            onClose={() => setIsEnrollOpen(false)}
+            course={activeCourseForModal}
+          />
+        )}
+        {isSyllabusOpen && (
+          <SyllabusModal
+            isOpen={isSyllabusOpen}
+            onClose={() => setIsSyllabusOpen(false)}
+            course={activeCourseForModal}
+          />
+        )}
+      </Suspense>
 
       {/* Luxury Fluid Mouse Follower & Button Cursor Animation */}
       <CustomCursor />

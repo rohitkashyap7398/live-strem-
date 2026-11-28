@@ -18,12 +18,12 @@ export const StartupLoader: React.FC = () => {
     const minTimer = window.setTimeout(() => {
       minElapsed = true;
       tryDismiss();
-    }, 1150);
+    }, 450);
 
     // Hard cap so slow third-party resources never hold the loader
     const maxTimer = window.setTimeout(() => {
       setIsVisible(false);
-    }, 2200);
+    }, 950);
 
     const handleLoad = () => {
       pageLoaded = true;
@@ -47,10 +47,10 @@ export const StartupLoader: React.FC = () => {
         <motion.div
           key="startup-loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.3, ease: [0.16, 1, 0.3, 1] } }}
           aria-label="Loading TheCodeSpark Technologies Private Limited"
           role="status"
-          className="fixed inset-0 z-[9999] bg-[#060608]/80 backdrop-blur-[6px] flex flex-col items-center justify-center select-none pointer-events-auto"
+          className="fixed inset-0 z-[9999] bg-[#060608]/95 flex flex-col items-center justify-center select-none pointer-events-auto"
         >
           {/* Subtle warm ember center glow matching the reference loader */}
           <div
