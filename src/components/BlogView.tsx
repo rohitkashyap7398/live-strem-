@@ -38,6 +38,7 @@ import {
   READER_RECEIPTS,
 } from '../data/blogData';
 import type { NavPageId } from './Navbar';
+import { submitStudentLead } from '../utils/leadSubmission';
 
 export interface BlogViewProps {
   initialCategory?: BlogCategory;
@@ -873,13 +874,21 @@ export const BlogView: React.FC<BlogViewProps> = ({
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail.trim());
+    const trimmedEmail = newsletterEmail.trim();
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
     if (!valid) {
       setNewsletterStatus('error');
       return;
     }
     setNewsletterStatus('subscribed');
     setNewsletterEmail('');
+    void submitStudentLead({
+      formType: 'Blog Newsletter Subscription',
+      name: 'Blog Reader',
+      email: trimmedEmail,
+      enquiryFor: 'Field Notes Monthly Newsletter',
+      allowMissingPhone: true,
+    }).catch(() => undefined);
   };
 
   const scrollToFieldNotes = () => {
@@ -2705,7 +2714,7 @@ export const BlogView: React.FC<BlogViewProps> = ({
                     if (newsletterStatus !== 'idle') setNewsletterStatus('idle');
                   }}
                   placeholder="builder@thecodespark.in"
-                  className="flex-1 px-3 py-2 rounded-lg bg-[#121916] border border-white/[0.1] text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#34D399]"
+                  className="flex-1 px-3 py-2 rounded-lg bg-white/[0.05] backdrop-blur-md border border-white/[0.14] text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#34D399]"
                 />
                 <button
                   type="submit"
@@ -2910,13 +2919,13 @@ export const BlogView: React.FC<BlogViewProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsNewNoteOpen(false)}
-              className="fixed inset-0 bg-black/80 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/45 backdrop-blur-md"
             />
             <motion.div
               initial={{ opacity: 0, y: 14, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
-              className="relative z-10 w-full max-w-md rounded-2xl bg-[#0D1411] border border-white/[0.12] shadow-2xl p-6 space-y-4 text-white"
+              className="relative z-10 w-full max-w-md rounded-2xl bg-[#0D1411]/55 backdrop-blur-2xl border border-white/[0.16] shadow-[0_24px_70px_rgba(0,0,0,0.45)] p-6 space-y-4 text-white"
             >
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-lg font-medium">Submit a Field Note</h3>
@@ -2924,7 +2933,7 @@ export const BlogView: React.FC<BlogViewProps> = ({
                   type="button"
                   onClick={() => setIsNewNoteOpen(false)}
                   aria-label="Close modal"
-                  className="w-8 h-8 rounded-full bg-white/[0.08] flex items-center justify-center cursor-pointer text-neutral-300"
+                  className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 flex items-center justify-center cursor-pointer text-neutral-200"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -2935,13 +2944,13 @@ export const BlogView: React.FC<BlogViewProps> = ({
                   <select
                     value={noteCategory}
                     onChange={(e) => setNoteCategory(e.target.value as Exclude<BlogCategory, 'All'>)}
-                    className="w-full px-3 py-2 rounded-lg bg-[#141C18] border border-white/10 text-xs text-white"
+                    className="w-full px-3 py-2 rounded-lg bg-white/[0.05] backdrop-blur-md border border-white/15 text-xs text-white focus:outline-none focus:border-[#34D399]"
                   >
-                    <option value="Field Notes">Field Notes</option>
-                    <option value="Engineering">Engineering</option>
-                    <option value="Playbooks">Playbooks</option>
-                    <option value="AI & Agents">AI &amp; Agents</option>
-                    <option value="Career & Hiring">Career &amp; Hiring</option>
+                    <option value="Field Notes" className="bg-[#0D1411] text-white">Field Notes</option>
+                    <option value="Engineering" className="bg-[#0D1411] text-white">Engineering</option>
+                    <option value="Playbooks" className="bg-[#0D1411] text-white">Playbooks</option>
+                    <option value="AI & Agents" className="bg-[#0D1411] text-white">AI &amp; Agents</option>
+                    <option value="Career & Hiring" className="bg-[#0D1411] text-white">Career &amp; Hiring</option>
                   </select>
                 </div>
                 <div>
@@ -2952,7 +2961,7 @@ export const BlogView: React.FC<BlogViewProps> = ({
                     value={noteTitle}
                     onChange={(e) => setNoteTitle(e.target.value)}
                     placeholder="e.g., How we cut API p99 latency by 60%"
-                    className="w-full px-3 py-2 rounded-lg bg-[#141C18] border border-white/10 text-xs text-white placeholder:text-neutral-500"
+                    className="w-full px-3 py-2 rounded-lg bg-white/[0.05] backdrop-blur-md border border-white/15 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#34D399]"
                   />
                 </div>
                 <div>
@@ -2963,7 +2972,7 @@ export const BlogView: React.FC<BlogViewProps> = ({
                     value={noteBody}
                     onChange={(e) => setNoteBody(e.target.value)}
                     placeholder="Share the real engineering blocker and how you solved it..."
-                    className="w-full px-3 py-2 rounded-lg bg-[#141C18] border border-white/10 text-xs text-white placeholder:text-neutral-500 resize-none"
+                    className="w-full px-3 py-2 rounded-lg bg-white/[0.05] backdrop-blur-md border border-white/15 text-xs text-white placeholder:text-neutral-400 resize-none focus:outline-none focus:border-[#34D399]"
                   />
                 </div>
                 <button

@@ -1095,7 +1095,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
 
                 {/* Tab 1: Live Doubts / Chat */}
                 {activeTabUnderVideo === 'chat' && (
-                  <div className="p-4 rounded-2xl bg-white dark:bg-[#0e0e15] border border-slate-200 dark:border-white/10 space-y-3">
+                  <div className="p-4 rounded-2xl bg-white/60 dark:bg-[#0e0e15]/45 backdrop-blur-xl border border-slate-200/70 dark:border-white/15 space-y-3">
                     <div className="max-h-52 overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
                       {chatMessages.map((msg) => (
                         <div key={msg.id} className="py-2.5 first:pt-0 last:pb-0 text-xs space-y-1">
@@ -1122,7 +1122,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                         placeholder="Ask a doubt from batch mentors..."
                         value={inputChat}
                         onChange={(e) => setInputChat(e.target.value)}
-                        className="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#14141f] border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-neutral-500 focus:outline-none focus:border-[#ff5722]"
+                        className="flex-1 px-3 py-2 rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-neutral-400 focus:outline-none focus:border-[#ff5722]"
                       />
                       <button
                         type="submit"

@@ -18,9 +18,11 @@ import {
   TrendingUp,
   UserCheck,
   Users,
-  X
+  X,
+  MessageCircle
 } from 'lucide-react';
 import { CareerSphereCanvas } from './CareerSphereCanvas';
+import { submitStudentLead } from '../utils/leadSubmission';
 
 export type CareerSectionCategory =
   | 'all'
@@ -450,6 +452,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRoleTitle, setSubmittedRoleTitle] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
 
   const rolesRef = useRef<HTMLDivElement>(null);
   const placementRef = useRef<HTMLDivElement>(null);
@@ -528,6 +531,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
   const openApplyForRole = (role: CareerRole) => {
     setSelectedRoleForApply(role);
     setSubmittedRoleTitle(null);
+    setWhatsappUrl('');
     setFormError(null);
     setIsApplyModalOpen(true);
   };
@@ -564,30 +568,19 @@ export const CareerView: React.FC<CareerViewProps> = ({
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/api/callback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          phone: normalizedPhone,
-          enquiryFor: `Career Application — ${roleTitle}`,
-          message: [
-            `Role: ${roleTitle}`,
-            `Experience: ${applicantExperience}`,
-            applicantPortfolio.trim() ? `Resume/Portfolio: ${applicantPortfolio.trim()}` : '',
-            applicantNote.trim() ? `Summary: ${applicantNote.trim()}` : ''
-          ]
-            .filter(Boolean)
-            .join('\n')
-        })
+      const result = await submitStudentLead({
+        formType: 'Career Application',
+        name,
+        email,
+        phone: normalizedPhone,
+        enquiryFor: `Career Application — ${roleTitle}`,
+        role: roleTitle,
+        experience: applicantExperience,
+        portfolioUrl: applicantPortfolio.trim(),
+        message: applicantNote.trim(),
       });
 
-      if (!response.ok) {
-        const errData = await response.json().catch(() => ({}));
-        throw new Error(errData?.error || 'Could not log application.');
-      }
-
+      setWhatsappUrl(result.whatsappDirectUrl);
       setSubmittedRoleTitle(roleTitle);
       setApplicantName('');
       setApplicantEmail('');
@@ -1551,14 +1544,14 @@ export const CareerView: React.FC<CareerViewProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsApplyModalOpen(false)}
-              className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+              className="fixed inset-0 bg-black/45 backdrop-blur-md"
             />
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 10 }}
               transition={{ duration: 0.18 }}
-              className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#14141C] border border-black/15 dark:border-white/15 p-6 sm:p-7 shadow-2xl z-10 max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-lg rounded-3xl bg-white/70 dark:bg-[#14141C]/45 backdrop-blur-2xl border border-white/40 dark:border-white/15 p-6 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.45)] z-10 max-h-[90vh] overflow-y-auto"
             >
               <div className="flex items-start justify-between gap-4 pb-4 border-b border-black/10 dark:border-white/10">
                 <div>
@@ -1573,7 +1566,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                   type="button"
                   onClick={() => setIsApplyModalOpen(false)}
                   aria-label="Close application modal"
-                  className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 flex items-center justify-center text-slate-700 dark:text-white cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-full bg-white/55 dark:bg-white/10 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-md border border-black/10 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-white cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1590,13 +1583,26 @@ export const CareerView: React.FC<CareerViewProps> = ({
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-neutral-300 max-w-sm mx-auto">
                     Your application for <strong className="text-slate-900 dark:text-white">{submittedRoleTitle}</strong> has been received. Our hiring team will reach out within 48 hours.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setIsApplyModalOpen(false)}
-                    className="mt-2 px-6 py-2.5 rounded-lg bg-[#FF5A1F] text-white text-xs font-semibold cursor-pointer"
-                  >
-                    Done
-                  </button>
+                  <div className="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                    {whatsappUrl && (
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5" />
+                        <span>Send on WhatsApp</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setIsApplyModalOpen(false)}
+                      className="px-6 py-2.5 rounded-lg bg-[#FF5A1F] text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleApplySubmit} className="space-y-3.5 pt-4">
@@ -1610,7 +1616,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                         const found = CAREER_ROLES.find((r) => r.id === e.target.value);
                         if (found) setSelectedRoleForApply(found);
                       }}
-                      className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                      className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
                     >
                       {CAREER_ROLES.map((r) => (
                         <option key={r.id} value={r.id} className="bg-white dark:bg-[#14141C]">
@@ -1631,7 +1637,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                         value={applicantName}
                         onChange={(e) => setApplicantName(e.target.value)}
                         placeholder="Aarav Sharma"
-                        className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                        className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-neutral-400 focus:outline-none focus:border-[#FF5A1F]"
                       />
                     </div>
                     <div>
@@ -1644,7 +1650,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                         value={applicantPhone}
                         onChange={(e) => setApplicantPhone(e.target.value)}
                         placeholder="9876543210"
-                        className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                        className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-neutral-400 focus:outline-none focus:border-[#FF5A1F]"
                       />
                     </div>
                   </div>
@@ -1660,7 +1666,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                         value={applicantEmail}
                         onChange={(e) => setApplicantEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                        className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-neutral-400 focus:outline-none focus:border-[#FF5A1F]"
                       />
                     </div>
                     <div>
@@ -1670,7 +1676,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                       <select
                         value={applicantExperience}
                         onChange={(e) => setApplicantExperience(e.target.value)}
-                        className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                        className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
                       >
                         <option value="Fresher / 0–1 Year" className="bg-white dark:bg-[#14141C]">
                           Fresher / 0–1 Year
@@ -1694,7 +1700,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                       value={applicantPortfolio}
                       onChange={(e) => setApplicantPortfolio(e.target.value)}
                       placeholder="https://linkedin.com/in/username or GitHub URL"
-                      className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                      className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-neutral-400 focus:outline-none focus:border-[#FF5A1F]"
                     />
                   </div>
 
@@ -1707,7 +1713,7 @@ export const CareerView: React.FC<CareerViewProps> = ({
                       value={applicantNote}
                       onChange={(e) => setApplicantNote(e.target.value)}
                       placeholder="Briefly share your background, achievements, or deployed projects..."
-                      className="w-full rounded-xl bg-slate-50 dark:bg-white/[0.05] border border-black/10 dark:border-white/15 px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-[#FF5A1F]"
+                      className="w-full rounded-xl bg-white/45 dark:bg-white/[0.05] backdrop-blur-md border border-slate-300/60 dark:border-white/15 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-neutral-400 focus:outline-none focus:border-[#FF5A1F]"
                     />
                   </div>
 

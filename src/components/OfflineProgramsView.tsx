@@ -24,9 +24,12 @@ import {
   Users,
   Briefcase,
   Code2,
-  Cpu
+  Cpu,
+  MessageCircle,
+  AlertCircle
 } from 'lucide-react';
 import brandLogo from '../assets/logo.png';
+import { submitStudentLead } from '../utils/leadSubmission';
 
 interface OfflineProgramsViewProps {
   onApplyOffline: () => void;
@@ -41,8 +44,9 @@ const MintPillButton: React.FC<{
   onClick?: () => void;
   type?: 'button' | 'submit';
   variant?: 'mint' | 'dark' | 'outline';
+  disabled?: boolean;
   className?: string;
-}> = ({ label, onClick, type = 'button', variant = 'mint', className = '' }) => {
+}> = ({ label, onClick, type = 'button', variant = 'mint', disabled = false, className = '' }) => {
   const baseStyles =
     variant === 'mint'
       ? 'bg-[#2CF585] hover:bg-[#1EE074] text-[#0D1E14]'
@@ -53,10 +57,11 @@ const MintPillButton: React.FC<{
   return (
     <motion.button
       type={type}
-      whileHover={{ y: -2, scale: 1.02 }}
-      whileTap={{ scale: 0.97 }}
+      disabled={disabled}
+      whileHover={disabled ? undefined : { y: -2, scale: 1.02 }}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
       onClick={onClick}
-      className={`inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full text-xs sm:text-sm font-bold tracking-tight transition-colors shadow-sm cursor-pointer whitespace-nowrap shrink-0 group ${baseStyles} ${className}`}
+      className={`inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full text-xs sm:text-sm font-bold tracking-tight transition-colors shadow-sm cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0 group ${baseStyles} ${className}`}
     >
       <span>{label}</span>
       <span
@@ -515,6 +520,9 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
   const [email, setEmail] = useState('');
   const [city, setCity] = useState('');
   const [notes, setNotes] = useState('');
+  const [isSubmittingForm, setIsSubmittingForm] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   // 1. Scroll-linked hero parallax & white curtain lift (`00:00 – 00:02`)
@@ -560,10 +568,39 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !/^\d{10}$/.test(phone)) return;
-    setIsSubmitted(true);
+    setFormError(null);
+
+    if (!name.trim() || !email.trim()) {
+      setFormError('Please enter your Name and Email address.');
+      return;
+    }
+    if (!/^\d{10}$/.test(phone)) {
+      setFormError('Please enter a valid 10-digit mobile number.');
+      return;
+    }
+
+    setIsSubmittingForm(true);
+    try {
+      const result = await submitStudentLead({
+        formType: 'Offline Lucknow Campus Visit',
+        name: name.trim(),
+        email: email.trim(),
+        phone,
+        city: city.trim(),
+        enquiryFor: 'Lucknow Campus In-Person Visit & Demo Class',
+        message: notes.trim(),
+      });
+      setWhatsappUrl(result.whatsappDirectUrl);
+      setIsSubmitted(true);
+    } catch (err) {
+      setFormError(
+        err instanceof Error ? err.message : 'Unable to submit application right now.'
+      );
+    } finally {
+      setIsSubmittingForm(false);
+    }
   };
 
   const scrollTrack = (dir: 'left' | 'right') => {
@@ -1784,9 +1821,9 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
                 {/* Right Video Mosaic (`00:22`): Minimal Underlined Form + Electric Mint Square + Dark Event Bar */}
                 <div className="lg:col-span-8 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-                    <div className="md:col-span-7 rounded-2xl bg-[#F7F8F7] border border-black/[0.06] p-5 sm:p-6 flex flex-col justify-between">
+                    <div className="md:col-span-7 rounded-2xl bg-white/35 backdrop-blur-xl border border-black/10 p-5 sm:p-6 flex flex-col justify-between shadow-sm">
                       {isSubmitted ? (
-                        <div className="py-8 text-center space-y-3">
+                        <div className="py-6 text-center space-y-3.5">
                           <CheckCircle2 className="w-11 h-11 text-[#059669] mx-auto" />
                           <h3 className="text-lg font-bold font-display text-[#141916]">
                             Application Received!
@@ -1795,11 +1832,39 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
                             Thank you, <strong>{name}</strong>. Our campus
                             admissions team will call you at{' '}
                             <span className="font-mono font-bold text-[#059669]">
-                              {phone}
+                              +91 {phone}
                             </span>{' '}
                             to schedule your in-person campus visit and demo
                             class.
                           </p>
+                          <div className="pt-1 flex flex-wrap items-center justify-center gap-2">
+                            {whatsappUrl && (
+                              <a
+                                href={whatsappUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#059669] hover:bg-[#047857] text-white text-xs font-bold transition-colors"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>Send on WhatsApp</span>
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setIsSubmitted(false);
+                                setName('');
+                                setPhone('');
+                                setEmail('');
+                                setCity('');
+                                setNotes('');
+                                setWhatsappUrl('');
+                              }}
+                              className="px-4 py-2 rounded-full border border-black/15 text-xs font-semibold text-[#141916] hover:bg-black/5 transition-colors cursor-pointer"
+                            >
+                              Submit Another
+                            </button>
+                          </div>
                         </div>
                       ) : (
                         <form onSubmit={handleFormSubmit} className="space-y-3">
@@ -1849,10 +1914,17 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
                             placeholder="Notes / Doubts (optional)..."
                             className="w-full px-1 py-2 bg-transparent border-b border-black/15 text-xs text-[#141916] placeholder-[#9CA3AF] focus:outline-none focus:border-[#059669]"
                           />
+                          {formError && (
+                            <div className="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-[11px] text-red-700">
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              <span>{formError}</span>
+                            </div>
+                          )}
                           <div className="flex items-center justify-end pt-2">
                             <MintPillButton
                               type="submit"
-                              label="Submit Application"
+                              disabled={isSubmittingForm}
+                              label={isSubmittingForm ? 'Sending...' : 'Submit Application'}
                               variant="dark"
                             />
                           </div>
