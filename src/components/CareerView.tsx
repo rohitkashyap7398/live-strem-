@@ -475,17 +475,17 @@ export const CareerView: React.FC<CareerViewProps> = ({
       return;
     }
 
-    const timer = window.setTimeout(() => {
+    const raf = window.requestAnimationFrame(() => {
       if (scrollTarget === 'roles' && rolesRef.current) {
         rolesRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else if (scrollTarget === 'placement' && placementRef.current) {
         placementRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
-    }, 80);
+    });
 
-    return () => window.clearTimeout(timer);
+    return () => window.cancelAnimationFrame(raf);
   }, [initialSection, scrollTarget, navNonce]);
 
   const filteredRoles = useMemo(() => {

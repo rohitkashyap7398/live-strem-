@@ -995,10 +995,9 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
 
                 {/* Pill 1 expanding smoothly like `00:00 -> 00:01` */}
                 <motion.span
-                  initial={{ opacity: 0, scaleX: 0.35, width: 64 }}
-                  whileInView={{ opacity: 1, scaleX: 1, width: 'auto' }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.7, delay: 0.05, ease: EASE_OUT_EXPO }}
+                  initial={{ opacity: 0, scaleX: 0.7 }}
+                  animate={{ opacity: 1, scaleX: 1 }}
+                  transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
                   whileHover={{ scale: 1.03 }}
                   style={{ originX: 0 }}
                   className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2CF585] text-[#0D1E14] shadow-[0_10px_30px_rgba(44,245,133,0.32)] overflow-hidden"
@@ -1015,10 +1014,9 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
 
                 {/* Pill 2 expanding smoothly */}
                 <motion.span
-                  initial={{ opacity: 0, scaleX: 0.35 }}
-                  whileInView={{ opacity: 1, scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.7, delay: 0.14, ease: EASE_OUT_EXPO }}
+                  initial={{ opacity: 0, scaleX: 0.7 }}
+                  animate={{ opacity: 1, scaleX: 1 }}
+                  transition={{ duration: 0.35, delay: 0.05, ease: EASE_OUT_EXPO }}
                   whileHover={{ scale: 1.03 }}
                   style={{ originX: 0 }}
                   className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2CF585] text-[#0D1E14] shadow-[0_10px_30px_rgba(44,245,133,0.32)] overflow-hidden"
@@ -1034,10 +1032,9 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
                 {/* Accent inline sliding mint pill spacer matching `00:01` rhythm */}
                 <motion.span
                   aria-hidden="true"
-                  initial={{ scaleX: 0.2, opacity: 0 }}
-                  whileInView={{ scaleX: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: 0.2, ease: EASE_OUT_EXPO }}
+                  initial={{ scaleX: 0.5, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  transition={{ duration: 0.3, delay: 0.08, ease: EASE_OUT_EXPO }}
                   className="hidden sm:inline-block w-14 h-8 rounded-full bg-[#2CF585] shadow-[0_6px_20px_rgba(44,245,133,0.3)]"
                 />
 
@@ -1045,10 +1042,9 @@ export const OfflineProgramsView: React.FC<OfflineProgramsViewProps> = ({
 
                 {/* Pill 3 expanding smoothly */}
                 <motion.span
-                  initial={{ opacity: 0, scaleX: 0.35 }}
-                  whileInView={{ opacity: 1, scaleX: 1 }}
-                  viewport={{ once: true, amount: 0.4 }}
-                  transition={{ duration: 0.7, delay: 0.26, ease: EASE_OUT_EXPO }}
+                  initial={{ opacity: 0, scaleX: 0.7 }}
+                  animate={{ opacity: 1, scaleX: 1 }}
+                  transition={{ duration: 0.35, delay: 0.1, ease: EASE_OUT_EXPO }}
                   whileHover={{ scale: 1.03 }}
                   style={{ originX: 0 }}
                   className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#2CF585] text-[#0D1E14] shadow-[0_10px_30px_rgba(44,245,133,0.32)] overflow-hidden"

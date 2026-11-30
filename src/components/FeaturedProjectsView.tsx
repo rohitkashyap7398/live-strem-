@@ -163,13 +163,15 @@ export const FeaturedProjectsView: React.FC<FeaturedProjectsViewProps> = ({
     setSelectedCategory(initialCategory);
     setCurrentPageNum(1);
     if (scrollTarget === 'live-sites') {
-      window.setTimeout(() => {
+      const raf = window.requestAnimationFrame(() => {
         document.getElementById('live-websites-operations')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+      });
+      return () => window.cancelAnimationFrame(raf);
     } else if (scrollTarget === 'directory') {
-      window.setTimeout(() => {
+      const raf = window.requestAnimationFrame(() => {
         document.getElementById('live-projects-directory')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+      });
+      return () => window.cancelAnimationFrame(raf);
     }
   }, [initialCategory, scrollTarget, navNonce]);
 

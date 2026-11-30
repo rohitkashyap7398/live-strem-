@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar, NavPageId } from './components/Navbar';
 import { HeroBento } from './components/HeroBento';
@@ -15,54 +15,23 @@ import { FaqSection } from './components/FaqSection';
 import { CtaBanner } from './components/CtaBanner';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
-import { StartupLoader } from './components/StartupLoader';
+import { CoursesCatalogView } from './components/CoursesCatalogView';
+import { BootcampView } from './components/BootcampView';
+import { ClassroomView } from './components/ClassroomView';
+import { OfflineProgramsView } from './components/OfflineProgramsView';
+import { FeaturedProjectsView } from './components/FeaturedProjectsView';
+import { CareerView, type CareerSectionCategory } from './components/CareerView';
+import { BlogView } from './components/BlogView';
+import { CourseDetailPage } from './components/CourseDetailPage';
+import { RequestCallbackModal } from './components/RequestCallbackModal';
+import { EnrollModal } from './components/EnrollModal';
+import { SyllabusModal } from './components/SyllabusModal';
 import { useGlobalButtonEffects } from './hooks/useGlobalButtonEffects';
 import { useViewportVideoManager } from './hooks/useViewportVideoManager';
 import { useInspectLock } from './hooks/useInspectLock';
 import { COURSES, Course } from './data/coursesData';
 import type { ProjectCategory } from './data/featuredProjectsData';
 import type { BlogCategory } from './data/blogData';
-import type { CareerSectionCategory } from './components/CareerView';
-
-const CoursesCatalogView = lazy(() =>
-  import('./components/CoursesCatalogView').then((m) => ({ default: m.CoursesCatalogView }))
-);
-const BootcampView = lazy(() =>
-  import('./components/BootcampView').then((m) => ({ default: m.BootcampView }))
-);
-const ClassroomView = lazy(() =>
-  import('./components/ClassroomView').then((m) => ({ default: m.ClassroomView }))
-);
-const OfflineProgramsView = lazy(() =>
-  import('./components/OfflineProgramsView').then((m) => ({ default: m.OfflineProgramsView }))
-);
-const FeaturedProjectsView = lazy(() =>
-  import('./components/FeaturedProjectsView').then((m) => ({ default: m.FeaturedProjectsView }))
-);
-const CareerView = lazy(() =>
-  import('./components/CareerView').then((m) => ({ default: m.CareerView }))
-);
-const BlogView = lazy(() =>
-  import('./components/BlogView').then((m) => ({ default: m.BlogView }))
-);
-const CourseDetailPage = lazy(() =>
-  import('./components/CourseDetailPage').then((m) => ({ default: m.CourseDetailPage }))
-);
-const RequestCallbackModal = lazy(() =>
-  import('./components/RequestCallbackModal').then((m) => ({ default: m.RequestCallbackModal }))
-);
-const EnrollModal = lazy(() =>
-  import('./components/EnrollModal').then((m) => ({ default: m.EnrollModal }))
-);
-const SyllabusModal = lazy(() =>
-  import('./components/SyllabusModal').then((m) => ({ default: m.SyllabusModal }))
-);
-
-const RouteLoaderFallback: React.FC = () => (
-  <div className="min-h-[70vh] flex items-center justify-center">
-    <div className="w-7 h-7 rounded-full border-2 border-[#147D53]/30 border-t-[#147D53] animate-spin" />
-  </div>
-);
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<NavPageId>('home');
@@ -190,7 +159,6 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <StartupLoader />
       <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#2A2A2A] text-[#0F172A] dark:text-[#f3f4f6] selection:bg-[#E10600] selection:text-white transition-colors duration-300">
       {/* Universal Top Navigation */}
       <Navbar
@@ -260,17 +228,16 @@ export default function App() {
         </main>
       )}
 
-      <Suspense fallback={<RouteLoaderFallback />}>
-        {currentPage === 'courses' && (
-          <main>
-            <CoursesCatalogView
-              onSelectCourse={handleSelectCourse}
-              onPreBook={handleOpenEnroll}
-              onViewSyllabus={handleOpenSyllabus}
-              onRequestCallback={() => setIsCallbackOpen(true)}
-            />
-          </main>
-        )}
+      {currentPage === 'courses' && (
+        <main>
+          <CoursesCatalogView
+            onSelectCourse={handleSelectCourse}
+            onPreBook={handleOpenEnroll}
+            onViewSyllabus={handleOpenSyllabus}
+            onRequestCallback={() => setIsCallbackOpen(true)}
+          />
+        </main>
+      )}
 
         {currentPage === 'bootcamp' && (
           <main>
@@ -347,7 +314,6 @@ export default function App() {
             onNavigateHome={() => setCurrentPage('home')}
           />
         )}
-      </Suspense>
 
       {/* Universal Footer (hidden on course-detail and blog pages which use custom footers) */}
       {currentPage !== 'course-detail' && currentPage !== 'blog' && (
@@ -358,29 +324,27 @@ export default function App() {
       )}
 
       {/* Interactive Modals (only mounted when open) */}
-      <Suspense fallback={null}>
-        {isCallbackOpen && (
-          <RequestCallbackModal
-            isOpen={isCallbackOpen}
-            onClose={() => setIsCallbackOpen(false)}
-            defaultCourseId={selectedCourse.id}
-          />
-        )}
-        {isEnrollOpen && (
-          <EnrollModal
-            isOpen={isEnrollOpen}
-            onClose={() => setIsEnrollOpen(false)}
-            course={activeCourseForModal}
-          />
-        )}
-        {isSyllabusOpen && (
-          <SyllabusModal
-            isOpen={isSyllabusOpen}
-            onClose={() => setIsSyllabusOpen(false)}
-            course={activeCourseForModal}
-          />
-        )}
-      </Suspense>
+      {isCallbackOpen && (
+        <RequestCallbackModal
+          isOpen={isCallbackOpen}
+          onClose={() => setIsCallbackOpen(false)}
+          defaultCourseId={selectedCourse.id}
+        />
+      )}
+      {isEnrollOpen && (
+        <EnrollModal
+          isOpen={isEnrollOpen}
+          onClose={() => setIsEnrollOpen(false)}
+          course={activeCourseForModal}
+        />
+      )}
+      {isSyllabusOpen && (
+        <SyllabusModal
+          isOpen={isSyllabusOpen}
+          onClose={() => setIsSyllabusOpen(false)}
+          course={activeCourseForModal}
+        />
+      )}
 
       {/* Luxury Fluid Mouse Follower & Button Cursor Animation */}
       <CustomCursor />
