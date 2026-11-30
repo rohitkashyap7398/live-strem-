@@ -15,6 +15,7 @@ import { FaqSection } from './components/FaqSection';
 import { CtaBanner } from './components/CtaBanner';
 import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
+import { StartupLoader } from './components/StartupLoader';
 import { CoursesCatalogView } from './components/CoursesCatalogView';
 import { BootcampView } from './components/BootcampView';
 import { ClassroomView } from './components/ClassroomView';
@@ -159,6 +160,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <StartupLoader />
       <div className="min-h-screen bg-[#FFFFFF] dark:bg-[#2A2A2A] text-[#0F172A] dark:text-[#f3f4f6] selection:bg-[#E10600] selection:text-white transition-colors duration-300">
       {/* Universal Top Navigation */}
       <Navbar
