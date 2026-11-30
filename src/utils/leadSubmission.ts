@@ -39,7 +39,8 @@ export function buildLeadSummaryText(lead: StudentLeadInput): string {
   const submittedAtIst = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
 
   return [
-    `*New Student Lead — TheCodeSpark*`,
+    `*TheCodeSpark Technologies Private Limited*`,
+    `*New Student Lead*`,
     `Form: ${lead.formType}`,
     `Name: ${lead.name.trim()}`,
     phone ? `Mobile: +91 ${phone}` : '',

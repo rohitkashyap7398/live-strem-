@@ -746,9 +746,9 @@ export const COURSES: Course[] = [
   {
     id: "ignite-6",
     codeName: "APPRENTICESHIP",
-    title: "Apprenticeship Program: Corporate Production Engineering, Agile Sprints & Stipend Track",
-    subtitle: "6-Month guaranteed real-industry corporate apprenticeship. Work on production-grade client projects, live codebases, Agile sprints, and receive verified experience certificates with stipend assistance.",
-    kicker: "APPRENTICESHIP • TRAINING • REAL WORK EXPERIENCE • PLACEMENT",
+    title: "Apprenticeship Program: Corporate Engineering in C, C++, Java, Python, JS/TS, C#, PHP & Android",
+    subtitle: "6-Month guaranteed real-industry corporate apprenticeship covering C, C++, Java, Python, JavaScript, TypeScript, C#, PHP, and Android. Work on production-grade client projects, live codebases, Agile sprints, and receive verified experience certificates with stipend assistance.",
+    kicker: "APPRENTICESHIP • C • C++ • JAVA • PYTHON • JS/TS • C# • PHP • ANDROID",
     price: 5000,
     originalPrice: 10000,
     discountBadge: "50% OFF",
@@ -758,7 +758,7 @@ export const COURSES: Course[] = [
     hours: "300+ Hours",
     modulesCount: "6 Live Sprints",
     questionsCount: "Real Client Deliverables",
-    tags: ["Apprenticeship", "Paid Stipend Track", "Live Client Projects", "Placement Support"],
+    tags: ["C", "C++", "Java", "Python", "JavaScript", "TypeScript", "C#", "PHP", "Android"],
     isLive: false,
     isPopular: false,
     isComingSoon: true,
@@ -774,6 +774,7 @@ export const COURSES: Course[] = [
       language: "English / Hindi",
       classType: "Real Corporate Engineering Apprenticeship",
       highlights: [
+        "Production engineering tracks in C, C++, Java, Python, JavaScript, TypeScript, C#, PHP & Android",
         "Work on live client repositories with senior code reviewers",
         "Daily Agile standups, sprint planning, and JIRA ticket tracking",
         "Monthly stipend assistance and performance bonuses",
@@ -782,10 +783,10 @@ export const COURSES: Course[] = [
       ]
     },
     modules: [
-      { id: 1, name: "SPRINT 1", title: "Onboarding & Monorepo Codebase Navigation", desc: "Corporate Git workflows, setting up local Docker environments, architecture overview, and onboarding issues.", topics: ["Git branch protection, PR guidelines & code conventions", "Dockerized development setup and environment parity", "Resolving first good-first-issues and CI verification"] },
-      { id: 2, name: "SPRINT 2", title: "Feature Development & Test Driven Development", desc: "Implementing real user features, writing Jest/Cypress tests, and API contract adherence.", topics: ["Writing unit and integration tests for new endpoints", "State management & UI accessibility compliance", "Code reviews and refactoring under senior guidance"] },
-      { id: 3, name: "SPRINT 3", title: "Performance Optimization & Database Tuning", desc: "Profiling slow queries, indexing MongoDB/PostgreSQL, Redis caching, and bundle size reduction.", topics: ["Database query execution plans (EXPLAIN ANALYZE)", "Redis cache invalidation & memory optimization", "Frontend Lighthouse score optimization and lazy-loading"] },
-      { id: 4, name: "SPRINT 4", title: "Production Deployment & Monitoring", desc: "Staging to production release cycles, smoke tests, and monitoring real-time error logs with Sentry.", topics: ["Staging environment validation & release notes", "Zero-downtime blue-green deployments on AWS", "Monitoring error rates & APM telemetry"] },
+      { id: 1, name: "SPRINT 1", title: "Onboarding, C/C++ Systems & Monorepo Codebase Navigation", desc: "Corporate Git workflows, memory-safe C/C++ core modules, setting up local Docker environments, and onboarding issues.", topics: ["C & C++ pointers, STL, performance-critical logic & build systems", "Git branch protection, PR guidelines & code conventions", "Dockerized development setup and environment parity"] },
+      { id: 2, name: "SPRINT 2", title: "Full-Stack Feature Delivery (JavaScript, TypeScript, PHP & C#)", desc: "Implementing real production features across TypeScript/JS web apps, PHP backend portals, and C# (.NET) enterprise APIs.", topics: ["TypeScript & JavaScript type-safe API integrations & UI workflows", "PHP & Laravel/Composer modules and C# ASP.NET Core services", "Writing unit/integration tests and senior PR code reviews"] },
+      { id: 3, name: "SPRINT 3", title: "Java, Python Services & Database Performance Tuning", desc: "Scaling Java Spring Boot & Python FastAPI/Django backends, indexing MongoDB/PostgreSQL, and Redis caching.", topics: ["Java microservices & Python async API pipelines", "Database query execution plans (EXPLAIN ANALYZE) & Redis caching", "Frontend Lighthouse score optimization and lazy-loading"] },
+      { id: 4, name: "SPRINT 4", title: "Android Mobile Engineering & Production Deployment", desc: "Shipping Android mobile builds alongside staging-to-production cloud release cycles and Sentry monitoring.", topics: ["Android app architecture, REST/JWT sync & Play-ready builds", "Zero-downtime blue-green deployments on AWS", "Monitoring error rates & APM telemetry"] },
       { id: 5, name: "SPRINT 5", title: "Corporate Code Review & Architecture Review", desc: "Conducting peer code reviews, writing design docs (RFCs), and presenting engineering trade-offs.", topics: ["Authoring Technical Design Documents (RFCs)", "Security vulnerability audits & dependency patching", "Cross-team communication and stakeholder demo"] },
       { id: 6, name: "SPRINT 6", title: "Placement Drive & Interview Conversion", desc: "Resume polishing with actual metrics, mock system design rounds, and hiring partner referrals.", topics: ["Metric-driven resume formatting (impact, numbers, scale)", "Senior engineer mock interviews & live coding rounds", "Direct referrals to top product startups and MNCs"] }
     ]

@@ -177,8 +177,9 @@ export const CoursesCatalogView: React.FC<CoursesCatalogViewProps> = ({
       accentDot: false,
       badgeText: 'COHORT OPEN • APPRENTICESHIP',
       companySub: 'THECODESPARK TECHNOLOGIES PRIVATE LIMITED',
-      tags: ['Apprenticeship', 'Paid Stipend Track', 'Live Client Projects'],
-      title: 'Apprenticeship Program: Corporate Production Engineering, Agile Sprints & Stipend Track',
+      tags: ['Paid Stipend Track', 'Live Client Projects'],
+      techTracks: ['C', 'C++', 'Java', 'Python', 'JavaScript', 'TypeScript', 'C#', 'PHP', 'Android'],
+      title: 'Apprenticeship Program: C, C++, Java, Python, JavaScript, TypeScript, C#, PHP & Android',
       price: 5000,
       originalPrice: 10000,
       discountPct: '50%',
@@ -415,11 +416,27 @@ export const CoursesCatalogView: React.FC<CoursesCatalogViewProps> = ({
                   <div className="border-t border-slate-200 dark:border-white/10 pt-3 mb-4">
                     <div className="grid grid-cols-12 gap-2.5 items-start">
                       
-                      {/* Left Column: TOPICS */}
+                      {/* Left Column: TOPICS / LANGUAGES */}
                       <div className="col-span-7">
                         <span className="text-[9.5px] font-mono font-semibold uppercase tracking-widest text-slate-500 dark:text-neutral-400 block mb-2">
-                          TOPICS
+                          {item.techTracks ? 'TECH TRACKS & TOPICS' : 'TOPICS'}
                         </span>
+                        {item.techTracks && (
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {item.techTracks.map((tech, techIdx) => (
+                              <motion.span
+                                key={tech}
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.22, delay: techIdx * 0.03 }}
+                                whileHover={{ y: -1, scale: 1.04 }}
+                                className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold text-[#4338ca] dark:text-[#b4adff] bg-[#5b4bff]/10 dark:bg-[#5b4bff]/20 border border-[#5b4bff]/25 dark:border-[#5b4bff]/35 leading-snug"
+                              >
+                                {tech}
+                              </motion.span>
+                            ))}
+                          </div>
+                        )}
                         <div className="flex flex-col items-start gap-1.5">
                           {item.tags.map((tag, tIdx) => (
                             <span

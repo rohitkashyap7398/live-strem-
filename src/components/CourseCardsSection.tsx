@@ -163,8 +163,8 @@ export const CourseCardsSection: React.FC<CourseCardsSectionProps> = ({
       cardType: 'orange' as const,
       badge: 'APPRENTICESHIP PROGRAM',
       brandSubtitle: 'THECODESPARK TECHNOLOGIES PRIVATE LIMITED',
-      title: 'Apprenticeship Program: Corporate Production Engineering, Agile Sprints & Stipend Track',
-      desc: '6-Month corporate engineering apprenticeship. Work directly on production client repos, Agile sprints, PR code reviews, and get verified work experience with stipend assistance.',
+      title: 'Apprenticeship Program: C, C++, Java, Python, JavaScript, TypeScript, C#, PHP & Android',
+      desc: '6-Month corporate engineering apprenticeship across C, C++, Java, Python, JavaScript, TypeScript, C#, PHP & Android. Work on live client repos, Agile sprints, PR code reviews, and receive verified experience with stipend assistance.',
       duration: '6 Months (300+ Hrs)',
       certified: 'Work Experience Letter',
       support: 'Corporate Leads',
@@ -173,7 +173,7 @@ export const CourseCardsSection: React.FC<CourseCardsSectionProps> = ({
       imageSide: 'left' as const,
       visualType: 'apprenticeship' as const,
       isComingSoon: true,
-      tags: ['Apprenticeship', 'Paid Stipend Track', 'Live Client Projects', 'Placement Support']
+      tags: ['Apprenticeship', 'Paid Stipend Track', 'C', 'C++', 'Java', 'Python', 'JavaScript', 'TypeScript', 'C#', 'PHP', 'Android']
     },
     {
       course: COURSES.find((c) => c.id === 'internship-training') || COURSES[0], // Internship Training
@@ -592,7 +592,7 @@ const VisualMockup: React.FC<{
         </div>
 
         <div className="flex flex-wrap items-center gap-1">
-          {tags.slice(0, 4).map((tag, tIdx) => (
+          {(type === 'apprenticeship' ? tags : tags.slice(0, 4)).map((tag, tIdx) => (
             <span
               key={tIdx}
               className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-neutral-300"

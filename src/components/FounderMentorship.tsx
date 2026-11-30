@@ -603,7 +603,7 @@ export const FounderMentorship: React.FC<FounderMentorshipProps> = ({
                 <div className="pt-3 space-y-2.5">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <a
-                      href="https://wa.me/917398839769?text=Hello%20Rohit%20Sir%2C%20I%20want%20to%20discuss%20courses%20at%20TheCodeSpark%20Technologies"
+                      href="https://wa.me/917398839769?text=Hello%20Rohit%20Sir%2C%20I%20want%20to%20discuss%20courses%20at%20TheCodeSpark%20Technologies%20Private%20Limited"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#25D366]/20 transition-all cursor-pointer hover:scale-[1.02]"
@@ -764,7 +764,7 @@ export const FounderMentorship: React.FC<FounderMentorshipProps> = ({
                 <div className="pt-4 mt-4 border-t border-white/[0.08] space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <a
-                      href="https://wa.me/917398839769?text=Hello%20Rohit%20Sir%2C%20I%20want%20to%20connect%20with%20you%20regarding%20TheCodeSpark%20training"
+                      href="https://wa.me/917398839769?text=Hello%20Rohit%20Sir%2C%20I%20want%20to%20connect%20with%20you%20regarding%20TheCodeSpark%20Technologies%20Private%20Limited%20training"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-white text-xs sm:text-sm font-bold shadow-md shadow-[#25D366]/20 transition-all cursor-pointer hover:scale-[1.01]"
